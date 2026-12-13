@@ -1,0 +1,15 @@
+data/
+concepts/
+tmp/
+output/
+.local/
+.env*
+gcp-key*.json
+*.log
+*.tsbuildinfo
+tests/
+spec.md
+node_modules/
+.next/
+
+handoff.md
