@@ -113,7 +113,7 @@ export function ContactProvider({
       <dialog
         ref={modal}
         className="call-dialog"
-        aria-label="Request a call with Milind"
+        aria-label="Request a call from More Client Time"
         onClick={(event) => {
           if (event.target === modal.current) modal.current.close();
         }}
@@ -127,7 +127,7 @@ export function ContactProvider({
             <X size={22} />
           </button>
           <p className="eyebrow">Let’s talk</p>
-          <h2>Request a call with Milind</h2>
+          <h2>Request a call from More Client Time</h2>
           <ContactForm placement={placement} />
         </div>
       </dialog>
@@ -183,7 +183,7 @@ export function ContactForm({ placement }: { placement: Placement }) {
         <p>
           {s.mode === "capture"
             ? "Test request saved. No email was sent."
-            : "Thank you. I’ve received your request and will contact you personally. — Milind"}
+            : "Thank you. Our team has received your request and will follow up."}
         </p>
       </div>
     );
@@ -198,8 +198,8 @@ export function ContactForm({ placement }: { placement: Placement }) {
     >
       {placement !== "assessment" && (
         <p>
-          Leave your email and phone number. I’ll contact you personally to
-          discuss your firm’s priorities.
+          Leave your email and phone number. We’ll call you to discuss your
+          firm’s priorities.
         </p>
       )}
       <div className="fields">
@@ -237,12 +237,12 @@ export function ContactForm({ placement }: { placement: Placement }) {
         {s.pending
           ? "Sending…"
           : placement === "assessment"
-            ? "Discuss my AI strategy with Milind"
+            ? "Discuss my results"
             : "Request my call"}{" "}
         <ArrowRight size={18} />
       </button>
       <small>
-        By submitting, you’re asking me to contact you by phone or email about
+        By submitting, you’re asking us to contact you by phone or email about
         this request. Please leave out client and matter details.{" "}
         <a href="/privacy" target="_blank" rel="noopener">
           Privacy

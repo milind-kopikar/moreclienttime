@@ -40,6 +40,9 @@ with sync_playwright() as pw:
     page.locator(".hero-actions .btn").click()
     expect(page.locator(".question-card")).not_to_contain_text("Next question")
     page.get_by_role("button", name="Yes", exact=True).press("Enter")
+    expect(page.locator(".options [aria-pressed=true]")).to_have_text("Yes")
+    page.wait_for_timeout(250)
+    expect(page.locator(".progress-line")).to_contain_text("Question 1")
     expect(page.locator(".progress-line")).to_contain_text("Question 2")
     page.get_by_role("button", name="Back", exact=True).click()
     expect(page.locator(".options [aria-pressed=true]")).to_have_text("Yes")
@@ -50,22 +53,31 @@ with sync_playwright() as pw:
             expect(page.locator(".hint")).not_to_be_empty()
     expect(page.locator("#plan h3").first).to_have_text("Agree on when to stop and ask.")
     expect(page.locator(".score-summary h2")).to_contain_text("5/10")
+    expect(page.locator(".opportunity h3")).to_contain_text("7/10")
+    expect(page.locator(".estimate")).to_contain_text("$270")
     page.get_by_role("button",name="Back",exact=True).click()
     page.get_by_role("button",name="Yes",exact=True).click()
     expect(page.locator("#plan h3").first).to_have_text("Make the handoff visible.")
+    expect(page.locator(".estimate")).to_contain_text("$450")
+    page.locator(".review-gaps summary").click()
+    expect(page.locator(".review-gaps")).to_contain_text("Repeat work")
     page.locator("#assessment").screenshot(path="tmp/results.png")
     page.get_by_text("Review or change answers").click()
     page.locator(".review button").nth(1).click()
     page.get_by_role("button",name="Yes",exact=True).click()
     expect(page.locator("#plan h3").first).to_have_text("Enter the same detail once.")
     expect(page.locator(".score-summary h2")).to_contain_text("9/10")
-    expect(page.locator(".estimate")).to_contain_text("$750")
+    expect(page.locator(".estimate")).to_contain_text("$375")
     page.locator(".edit-estimate summary").click()
     page.get_by_label("Tasks per month",exact=True).fill("120")
     expect(page.locator(".estimate")).to_contain_text("$1,500")
     page.get_by_label("Target minutes",exact=True).fill("17")
     expect(page.locator(".estimate [role=alert]")).to_be_visible()
     page.get_by_label("Target minutes",exact=True).fill("10")
+    expect(page.locator(".opportunity")).to_contain_text("Your monthly scenario")
+    page.get_by_role("button",name="Reset example").click()
+    expect(page.locator(".estimate")).to_contain_text("$375")
+    expect(page.locator(".opportunity")).to_contain_text("half of 60")
     for width in [320,390,768,960,1440]:
         page.set_viewport_size({"width":width,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
@@ -113,10 +125,14 @@ with sync_playwright() as pw:
         if width in (1440,390):
             page.locator("#about").screenshot(path=f"tmp/about-{width}.png")
     page.set_viewport_size({"width":350,"height":800})
+    expect(page.locator("#about a")).to_have_attribute("href", "mailto:contact@moreclienttime.com")
     for i in range(5):
+        expect(page.locator(".progress-line")).to_contain_text("Question "+str(i+1))
         page.get_by_role("button",name="Yes",exact=True).click()
     expect(page.locator(".score-summary h2")).to_contain_text("10/10")
-    expect(page.locator(".estimate")).to_contain_text("$750")
+    expect(page.locator(".estimate")).to_contain_text("$250")
+    expect(page.locator(".study")).to_be_visible()
+    page.locator("#plan").screenshot(path="tmp/perfect.png")
     page.locator(".edit-estimate summary").click()
     page.get_by_label("Billable share (%)").fill("0")
     expect(page.locator(".estimate")).to_contain_text("$0")
@@ -139,7 +155,7 @@ with sync_playwright() as pw:
         img.evaluate("(el)=>el.decode()")
     page.goto(ROOT+"/blog")
     links=page.locator(".guides>a").evaluate_all("(links)=>links.map(a=>a.href)")
-    assert len(links)==3
+    assert len(links)==5
     for url in links:
         assert urlparse(url).netloc=="127.0.0.1:3000"
         assert page.goto(url).status==200

@@ -6,6 +6,7 @@ type Plan = {
   measure: string;
   service: string;
   task: string;
+  example: { monthly: number; before: number; after: number };
 };
 export const questions: (Plan & {
   area: string;
@@ -23,6 +24,7 @@ export const questions: (Plan & {
     measure: "How many consultations start with everything the attorney needs?",
     service: "workflow implementation",
     task: "preparing for a consultation",
+    example: { monthly: 24, before: 20, after: 12 },
   },
   {
     area: "Handoffs",
@@ -35,6 +37,7 @@ export const questions: (Plan & {
     measure: "How many minutes does it take the backup to find the next step?",
     service: "team training",
     task: "reviewing a matter after a handoff",
+    example: { monthly: 30, before: 15, after: 9 },
   },
   {
     area: "Repeat work",
@@ -48,6 +51,7 @@ export const questions: (Plan & {
       "How many minutes of retyping and correction does each draft take?",
     service: "workflow implementation",
     task: "checking repeated details in a draft",
+    example: { monthly: 60, before: 15, after: 10 },
   },
   {
     area: "Client updates",
@@ -61,6 +65,7 @@ export const questions: (Plan & {
       "Of the updates promised this week, how many reached families on time?",
     service: "client experience improvement",
     task: "preparing a client update",
+    example: { monthly: 40, before: 12, after: 8 },
   },
   {
     area: "AI oversight",
@@ -74,6 +79,7 @@ export const questions: (Plan & {
       "How many staff members correctly identify the need for attorney review?",
     service: "AI policy and team training",
     task: "reviewing a routine communication",
+    example: { monthly: 36, before: 14, after: 11 },
   },
 ];
 const clientCheck: Plan = {
@@ -83,6 +89,7 @@ const clientCheck: Plan = {
   measure: "How many families can name their next step and contact person?",
   service: "quarterly AI strategy",
   task: "preparing a meeting recap",
+  example: { monthly: 20, before: 20, after: 15 },
 };
 export function recommendation(answers: Answer[]): Plan | null {
   if (answers.length !== questions.length || answers.includes(null))
@@ -108,18 +115,41 @@ export function assessmentResult(answers: Answer[]) {
         : score >= 4
           ? "Room for more consistency"
           : "Several gaps to address";
-  return { plan, score, band, consistent, partial };
+  const index = questions.findIndex((q) => q === plan);
+  const priority = questions[index];
+  const answer = answers[index] ?? null;
+  const otherGaps = questions.filter(
+    (_, i) => i !== index && answers[i] !== "Yes",
+  );
+  const gain = answer === "Sometimes" ? 1 : answer === "No / unsure" ? 2 : 0;
+  // Model half the tasks for an intermittent gap. This is an editable
+  // illustration, never a conversion from score points to hours.
+  const { monthly, before, after } = plan.example;
+  const example: Inputs = {
+    monthly: String(answer === "Sometimes" ? monthly / 2 : monthly),
+    before: String(before),
+    after: String(after),
+    share: "50",
+    rate: "300",
+  };
+  return {
+    plan,
+    score,
+    band,
+    consistent,
+    partial,
+    priority,
+    otherGaps,
+    answer,
+    gain,
+    example,
+  };
 }
 
-// Scenario inputs are editable and independent of the self-assessment score.
-export const sampleInputs = {
-  monthly: "60",
-  before: "15",
-  after: "10",
-  share: "50",
-  rate: "300",
-};
-export type Inputs = typeof sampleInputs;
+export type Inputs = Record<
+  "monthly" | "before" | "after" | "share" | "rate",
+  string
+>;
 export const inputLabels: Record<keyof Inputs, string> = {
   monthly: "Tasks per month",
   before: "Lawyer minutes now",

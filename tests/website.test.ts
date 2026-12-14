@@ -6,7 +6,6 @@ import {
   questions,
   recommendation,
   opportunity,
-  sampleInputs,
   assessmentResult,
   type Answer,
 } from "../lib/assessment";
@@ -15,6 +14,13 @@ import { contactMode } from "../lib/config";
 import { embedded } from "../lib/db";
 import { save, deliver, allowed, retry, message } from "../lib/outbox";
 
+const sampleInputs = {
+  monthly: "60",
+  before: "15",
+  after: "10",
+  share: "50",
+  rate: "300",
+};
 const sample = () => ({
   id: randomUUID(),
   phone: "+12025550103",
@@ -45,6 +51,13 @@ test("priority rule for every possible assessment", () => {
         ? "Check the experience with clients."
         : questions[expected].title,
       pattern,
+    );
+    assert.equal(summary.priority, questions[expected]);
+    assert.equal(summary.gain, expected === -1 ? 0 : Number(pattern[expected]));
+    assert.ok(opportunity(summary.example)!.hours > 0);
+    assert.equal(
+      Number(summary.example.monthly),
+      plan.example.monthly / (summary.answer === "Sometimes" ? 2 : 1),
     );
     seen.add(plan.title);
     answers[i % 5] = null;

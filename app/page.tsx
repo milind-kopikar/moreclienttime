@@ -148,7 +148,7 @@ const faq = [
   ],
   [
     "Who approves the AI policy?",
-    "I help draft operational rules. Your attorneys review them for your practice and decide how legal questions and client communications are handled.",
+    "We help draft operational rules. Your attorneys review them for your practice and decide how legal questions and client communications are handled.",
   ],
   [
     "Will we need to change software?",
@@ -210,9 +210,6 @@ function About() {
             He works alongside attorneys and staff to improve intake and
             follow-up, then checks whether clients notice the difference.
           </p>
-          <a className="line-link" href={site.profile}>
-            Connect with Milind <ArrowUpRight size={17} />
-          </a>
         </div>
       </article>
       <article className="bio-layout">
@@ -238,6 +235,9 @@ function About() {
           </p>
         </div>
       </article>
+      <a className="line-link company-email" href={"mailto:" + site.email}>
+        {site.email} <ArrowUpRight size={17} />
+      </a>
     </section>
   );
 }
@@ -281,7 +281,7 @@ export default function Home() {
       <section className="closing section" id="contact">
         <div className="wrap split">
           <div>
-            <p className="eyebrow">Request a call with Milind</p>
+            <p className="eyebrow">Contact More Client Time</p>
             <h2>What keeps pulling you away from clients?</h2>
           </div>
           <ContactForm placement="footer" />

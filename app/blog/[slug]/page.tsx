@@ -49,7 +49,7 @@ export default async function Article(props: Props) {
         {g.tool}
       </a>
       <div className="article-cta">
-        <h2>Walk through this with Milind</h2>
+        <h2>Walk through this with our team</h2>
         <p>
           Bring one sticking point. We’ll talk about what your team can try
           next.

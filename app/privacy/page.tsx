@@ -32,11 +32,11 @@ export default function Privacy() {
       </p>
       <h2>Storage and access</h2>
       <p>
-        In live operation, Vercel hosts the site, Neon stores callbacks and
-        Resend sends the request to Milind’s business inbox. Only authorized
-        personnel and service providers supporting these functions should have
-        access. In test mode, sample requests remain in a test database and no
-        email is sent.
+        In live operation, Firebase App Hosting hosts the site, Neon stores
+        callbacks and Resend sends the request to our company inbox. Only
+        authorized personnel and service providers supporting these functions
+        should have access. In test mode, sample requests remain in a test
+        database and no email is sent.
       </p>
       <p>
         Our retention period for callback records and inbox copies is 90 days
@@ -45,8 +45,7 @@ export default function Privacy() {
       </p>
       <h2>Questions or deletion requests</h2>
       <p>
-        Reply to Milind’s follow-up email or{" "}
-        <a href={site.profile}>contact Milind Kopikar on LinkedIn</a> to ask for
+        Email <a href={"mailto:" + site.email}>{site.email}</a> to ask for
         access, correction or deletion. We’ll confirm your identity before
         changing records. Please leave out all client details.
       </p>

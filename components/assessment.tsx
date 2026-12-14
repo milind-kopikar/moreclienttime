@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -16,7 +16,6 @@ import {
   choices,
   questions,
   opportunity,
-  sampleInputs,
   inputLabels,
 } from "@/lib/assessment";
 import { ContactForm } from "./contact";
@@ -40,20 +39,82 @@ const dollars = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 function Opportunity({
-  task,
-  inputs,
+  result,
+  inputs: custom,
   change,
 }: {
-  task: string;
-  inputs: Inputs;
-  change: (values: Inputs) => void;
+  result: NonNullable<ReturnType<typeof assessmentResult>>;
+  inputs: Inputs | null;
+  change: (values: Inputs | null) => void;
 }) {
+  const { priority, answer, score, gain, plan } = result;
+  const inputs = custom ?? result.example;
   const calc = opportunity(inputs);
   return (
     <div className="opportunity">
-      <p className="eyebrow">Monthly opportunity · Example</p>
-      <h3>How much time could you reclaim?</h3>
-      <p>Try a scenario for {task}. Adjust the example to match your firm.</p>
+      <p className="eyebrow">Your opportunity · {score}/10</p>
+      {priority ? (
+        <>
+          <h3>
+            {priority.area} could take you to {score + gain}/10
+          </h3>
+          <p>
+            You chose <strong>“{answer}”</strong> for {priority.area}.{" "}
+            {priority.tip} Once this happens consistently, you can add {gain}{" "}
+            {gain === 1 ? "point" : "points"} to your score.
+          </p>
+          {result.otherGaps.length > 0 && (
+            <details className="review-gaps">
+              <summary>
+                Other areas to improve ({result.otherGaps.length}){" "}
+                <ChevronDown size={16} />
+              </summary>
+              {result.otherGaps.map((item) => (
+                <p key={item.area}>
+                  <strong>{item.area}</strong> · {item.tip}
+                </p>
+              ))}
+            </details>
+          )}
+        </>
+      ) : (
+        <>
+          <h3>All five routines are in place. Well done.</h3>
+          <p>
+            In a{" "}
+            <a
+              className="study"
+              href="https://pubmed.ncbi.nlm.nih.gov/37440646/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              controlled writing study
+            </a>
+            , professionals using ChatGPT spent <strong>40% less time</strong>{" "}
+            on average. The study covered general writing tasks. Your firm’s
+            results may differ.
+          </p>
+          <p>
+            Try a reusable recap template and an AI-assisted first draft on a
+            fictional meeting. Time the full review and compare the result with
+            your usual approach.
+          </p>
+        </>
+      )}
+      <h4>How much time could you reclaim?</h4>
+      <p>
+        {custom ? (
+          `Your monthly scenario for ${plan.task}.`
+        ) : (
+          <>
+            Example for {plan.task}.{" "}
+            {answer === "Sometimes"
+              ? `For “Sometimes”, we assume half of ${plan.example.monthly} tasks each month could benefit.`
+              : `We assume ${plan.example.monthly} tasks each month could benefit.`}{" "}
+            Edit the assumptions below.
+          </>
+        )}
+      </p>
       <div className="estimate" aria-live="polite" aria-atomic="true">
         {calc ? (
           <>
@@ -107,15 +168,15 @@ function Opportunity({
               />
             </label>
           ))}
-          <button className="line-link" onClick={() => change(sampleInputs)}>
+          <button className="line-link" onClick={() => change(null)}>
             Reset example
           </button>
         </div>
       </details>
       <p className="fine-print">
-        The estimate uses the assumptions above, independently of your score.
-        Include review time. Billings depend on demand and may differ from
-        collections. For flat fees, set billable share to zero.
+        These figures illustrate a scenario. Include review time. Billings
+        depend on demand and may differ from collections. For flat fees, set
+        billable share to zero.
       </p>
     </div>
   );
@@ -124,7 +185,10 @@ function Opportunity({
 export function Assessment() {
   const [answers, setAnswers] = useState(blank);
   const [index, setIndex] = useState(0);
-  const [inputs, setInputs] = useState(sampleInputs);
+  const [inputs, setInputs] = useState<Inputs | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [advancing, setAdvancing] = useState(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const panel = useRef<HTMLDivElement>(null);
   const result = assessmentResult(answers);
   const question = questions[index];
@@ -147,16 +211,25 @@ export function Assessment() {
     });
   }
   function choose(answer: Answer) {
+    if (timer.current !== undefined) return;
     const updated = answers.map((a, i) => (i === index ? answer : a));
     if (!answers.some(Boolean)) count("start");
     const done = updated.every(Boolean);
     if (!result && done) count("finish");
     setAnswers(updated);
-    go(done ? questions.length : index + 1);
+    const next = assessmentResult(updated);
+    if (next?.plan !== result?.plan || next?.answer !== result?.answer)
+      setInputs(null);
+    setAdvancing(true);
+    timer.current = window.setTimeout(() => {
+      timer.current = undefined;
+      setAdvancing(false);
+      go(done ? questions.length : index + 1);
+    }, 650);
   }
   function reset() {
     setAnswers(blank());
-    setInputs(sampleInputs);
+    setInputs(null);
     go(0);
   }
   return (
@@ -215,17 +288,14 @@ export function Assessment() {
             </div>
           </div>
           <div className="plan">
-            <Opportunity
-              task={result.plan.task}
-              inputs={inputs}
-              change={setInputs}
-            />
+            <Opportunity result={result} inputs={inputs} change={setInputs} />
             <div className="plan-call">
               <h3>Let’s find time for more clients.</h3>
               <p>
-                Milind will call you to discuss {result.plan.service} and where
-                AI strategy, policy, training or implementation could free up
-                time. Your answers and estimates stay in this tab.
+                {result.score === 10
+                  ? "Ask Milind to help you design a timed pilot and find the next opportunity beyond these five routines."
+                  : `Talk with our team about ${result.plan.service} and the first change to test at your firm.`}{" "}
+                Your answers and estimates stay in this tab.
               </p>
               <ContactForm placement="assessment" />
             </div>
@@ -262,7 +332,9 @@ export function Assessment() {
                       "Go to question " + (i + 1) + (a ? ", answered" : "")
                     }
                     className={a ? "done" : ""}
-                    disabled={!result && i > answers.indexOf(null)}
+                    disabled={
+                      advancing || (!result && i > answers.indexOf(null))
+                    }
                   />
                 ))}
               </span>
@@ -276,6 +348,7 @@ export function Assessment() {
                 {choices.map((option) => (
                   <button
                     key={option}
+                    aria-disabled={advancing}
                     aria-pressed={answers[index] === option}
                     onClick={() => choose(option)}
                   >
@@ -301,14 +374,22 @@ export function Assessment() {
             </div>
             <div className="quiz-actions flex items-center justify-between">
               {index > 0 ? (
-                <button onClick={() => go(index - 1)} className="line-link">
+                <button
+                  disabled={advancing}
+                  onClick={() => go(index - 1)}
+                  className="line-link"
+                >
                   <ArrowLeft size={16} /> Back
                 </button>
               ) : (
                 <span>Select an answer to continue</span>
               )}
               {answers.some(Boolean) && (
-                <button className="line-link" onClick={reset}>
+                <button
+                  disabled={advancing}
+                  className="line-link"
+                  onClick={reset}
+                >
                   <RotateCcw size={14} /> Start over
                 </button>
               )}

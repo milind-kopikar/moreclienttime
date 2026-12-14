@@ -4,7 +4,8 @@ export const site = {
   profile: "https://www.linkedin.com/in/kopikar/",
   portrait: "/images/milind-kopikar.webp",
   portraitSmall: "/images/milind-kopikar-small.webp",
-  logo: null as string | null,
+  logo: "/icon.svg",
+  email: "contact@moreclienttime.com",
   socialImage: "/images/social-v2.jpg",
   description:
     "AI consulting, training and implementation for estate planning and estate administration firms. Assess five workflows and estimate time available for clients.",
