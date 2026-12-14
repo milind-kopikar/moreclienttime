@@ -1,0 +1,8 @@
+env:
+  - variable: RESEND_WEBHOOK_SECRET
+    secret: RESEND_WEBHOOK_SECRET
+  - variable: CRON_SECRET
+    secret: CRON_SECRET
+runConfig:
+  minInstances: 0
+  maxInstances: 2

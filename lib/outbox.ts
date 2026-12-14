@@ -54,7 +54,7 @@ export async function save(db: Database, item: RequestData, local: boolean) {
 }
 export function message(row: Row) {
   return {
-    subject: "New callback request — " + site.name,
+    subject: "New callback request - " + site.name,
     replyTo: row.email,
     text: [
       "Email: " + row.email,
