@@ -47,7 +47,7 @@ function Opportunity({
   inputs: Inputs | null;
   change: (values: Inputs | null) => void;
 }) {
-  const { priority, answer, score, gain, plan } = result;
+  const { priority, answer, score, plan } = result;
   const inputs = custom ?? result.example;
   const calc = opportunity(inputs);
   return (
@@ -55,14 +55,8 @@ function Opportunity({
       <p className="eyebrow">Your opportunity · {score}/10</p>
       {priority ? (
         <>
-          <h3>
-            {priority.area} could take you to {score + gain}/10
-          </h3>
-          <p>
-            You chose <strong>“{answer}”</strong> for {priority.area}.{" "}
-            {priority.tip} Once this happens consistently, you can add {gain}{" "}
-            {gain === 1 ? "point" : "points"} to your score.
-          </p>
+          <h3>{priority.benefit}</h3>
+          <p>{priority.approach}</p>
           {result.otherGaps.length > 0 && (
             <details className="review-gaps">
               <summary>
@@ -109,9 +103,9 @@ function Opportunity({
           <>
             Example for {plan.task}.{" "}
             {answer === "Sometimes"
-              ? `For “Sometimes”, we assume half of ${plan.example.monthly} tasks each month could benefit.`
+              ? `This example assumes half of ${plan.example.monthly} tasks each month could benefit.`
               : `We assume ${plan.example.monthly} tasks each month could benefit.`}{" "}
-            Edit the assumptions below.
+            Try your own numbers below.
           </>
         )}
       </p>
@@ -137,12 +131,18 @@ function Opportunity({
       </div>
       {calc && (
         <p className="calculation">
-          At {inputs.monthly} tasks a month, going from {inputs.before} to{" "}
-          {inputs.after} lawyer minutes each frees {fmt.format(calc.hours)}{" "}
-          hours. Billing {inputs.share}% of that time (
-          {fmt.format(calc.billable)} hours) at{" "}
-          {dollars.format(Number(inputs.rate))}/hour gives{" "}
-          {dollars.format(calc.billing)} in potential monthly billings.
+          If you do this {inputs.monthly} times a month and cut the time from{" "}
+          {inputs.before} to {inputs.after} minutes each time, you could free up{" "}
+          {fmt.format(calc.hours)} {calc.hours === 1 ? "hour" : "hours"} a
+          month.
+          {calc.billing > 0 && (
+            <>
+              {" "}
+              If you bill {inputs.share}% of that time at{" "}
+              {dollars.format(Number(inputs.rate))} an hour, that could add{" "}
+              {dollars.format(calc.billing)} to your monthly billings.
+            </>
+          )}
         </p>
       )}
       <details className="edit-estimate">
@@ -237,7 +237,7 @@ export function Assessment() {
       {showingResult ? (
         <section id="plan" className="results">
           <div className="score-summary" id="questions">
-            <p className="eyebrow">Your firm’s workflow efficiency</p>
+            <p className="eyebrow">Where your firm stands today</p>
             <h2 data-focus tabIndex={-1}>
               <span>
                 {result.score}
@@ -245,12 +245,23 @@ export function Assessment() {
               </span>
               {result.band}
             </h2>
-            <p>
-              You reported consistent practices in {result.consistent} of 5
-              areas. Each Yes earns 2 points, Sometimes earns 1 and No / unsure
-              earns 0. This self-check covers five routines and has no industry
-              ranking.
-            </p>
+            {result.priority ? (
+              <>
+                <p>{result.priority.today}</p>
+                <p>
+                  We’ll help you decide what to delegate, train your staff and
+                  choose AI tools where they save time. The goal is to make room
+                  for more billable client work without extending your day.
+                </p>
+              </>
+            ) : (
+              <p>
+                Your team already has a reliable way to handle routine work. We
+                can help you test whether an AI tool could shorten the time you
+                spend writing up meetings and leave room for another client
+                call.
+              </p>
+            )}
             <details className="review">
               <summary>
                 Review or change answers <ChevronDown size={20} />

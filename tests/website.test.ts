@@ -53,7 +53,13 @@ test("priority rule for every possible assessment", () => {
       pattern,
     );
     assert.equal(summary.priority, questions[expected]);
-    assert.equal(summary.gain, expected === -1 ? 0 : Number(pattern[expected]));
+    if (summary.priority) {
+      assert.ok(
+        summary.priority.today &&
+          summary.priority.benefit &&
+          summary.priority.approach,
+      );
+    }
     assert.ok(opportunity(summary.example)!.hours > 0);
     assert.equal(
       Number(summary.example.monthly),

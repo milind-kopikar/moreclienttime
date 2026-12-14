@@ -12,9 +12,17 @@ export const questions: (Plan & {
   area: string;
   question: string;
   tip: string;
+  today: string;
+  benefit: string;
+  approach: string;
 })[] = [
   {
     area: "Intake",
+    today:
+      "When a consultation starts with a search for missing documents, you lose time you could spend listening to the family.",
+    benefit: "Give families your full attention from the start",
+    approach:
+      "We can train your intake team to use a shared checklist and automatic reminders. Your staff can follow up on missing documents before the meeting, leaving you more time to discuss the family’s goals.",
     question:
       "Before a consultation, does your team flag missing documents without an attorney having to chase them?",
     tip: "Assign someone to check for missing items before each meeting.",
@@ -28,6 +36,11 @@ export const questions: (Plan & {
   },
   {
     area: "Handoffs",
+    today:
+      "When someone is out, piecing together a matter from emails and notes can interrupt time you set aside for client work.",
+    benefit: "Help the next person pick up where you left off",
+    approach:
+      "We can set up a short handoff note in your existing software and train staff to keep it current. A colleague can then return a client’s call without pulling you out of a consultation.",
     question:
       "Can a colleague covering an absence find the last update, the open task and its owner in one place?",
     tip: "Keep the verified status, open task and owner together.",
@@ -41,12 +54,17 @@ export const questions: (Plan & {
   },
   {
     area: "Repeat work",
+    today:
+      "Every time your team retypes a client’s name or address, there’s another chance for a mistake you may have to catch and correct.",
+    benefit: "Spend less time fixing drafts and more time advising families",
+    approach:
+      "We can set up templates that carry verified details from intake into each draft and train your team to check them. That leaves you more time to review the family’s choices and explain how the plan works.",
     question:
       "Can your team reuse verified intake details across documents without retyping them?",
-    tip: "Trace one repeated field from intake to the final document.",
+    tip: "Check how often staff retype a client’s address.",
     title: "Enter the same detail once.",
     action:
-      "Trace one repeated field from intake to a draft. Test a template that pulls from the approved record. Have a person verify the result before use.",
+      "Ask a paralegal to walk you through one draft. Where do they type the same information twice? Try filling in the address from the intake form and have them check it against the original.",
     measure:
       "How many minutes of retyping and correction does each draft take?",
     service: "workflow implementation",
@@ -55,6 +73,11 @@ export const questions: (Plan & {
   },
   {
     area: "Client updates",
+    today:
+      "A missed update can turn into several phone calls that interrupt your billable work, even when there’s no news to share.",
+    benefit: "Give clients an update before they need to call",
+    approach:
+      "We can set up reminders and train staff to prepare a short, accurate update for each promised date. Families know what happens next, and you can reserve your calls for questions that need your judgment.",
     question:
       "Do clients hear from you on the promised day even when nothing has changed?",
     tip: "Tie the reminder to the date promised to the client.",
@@ -69,6 +92,11 @@ export const questions: (Plan & {
   },
   {
     area: "AI oversight",
+    today:
+      "If staff are unsure when they can use AI, you may spend time answering the same questions or rewriting drafts before they go out.",
+    benefit: "Give your team clear rules for AI drafts",
+    approach:
+      "We can help you choose an approved tool and train staff to check a draft against the facts before you review it. You keep the final say and can spend more time on the advice each family needs.",
     question:
       "Does your team know which AI uses are approved and who checks the work before it reaches a client?",
     tip: "Practice recognizing when to pause and ask an attorney.",
@@ -109,19 +137,18 @@ export function assessmentResult(answers: Answer[]) {
   const score = consistent * 2 + partial;
   const band =
     score === 10
-      ? "Consistent across all five"
+      ? "Your team has the basics covered"
       : score >= 8
-        ? "Mostly consistent"
+        ? "A small change could free up more client time"
         : score >= 4
-          ? "Room for more consistency"
-          : "Several gaps to address";
+          ? "Routine work may be cutting into your billable hours"
+          : "Start by taking one recurring task off your plate";
   const index = questions.findIndex((q) => q === plan);
   const priority = questions[index];
   const answer = answers[index] ?? null;
   const otherGaps = questions.filter(
     (_, i) => i !== index && answers[i] !== "Yes",
   );
-  const gain = answer === "Sometimes" ? 1 : answer === "No / unsure" ? 2 : 0;
   // Model half the tasks for an intermittent gap. This is an editable
   // illustration, never a conversion from score points to hours.
   const { monthly, before, after } = plan.example;
@@ -141,7 +168,6 @@ export function assessmentResult(answers: Answer[]) {
     priority,
     otherGaps,
     answer,
-    gain,
     example,
   };
 }
