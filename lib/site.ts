@@ -9,6 +9,10 @@ export const site = {
   socialImage: "/images/social-v2.jpg",
   description:
     "AI consulting, training and implementation for estate planning and estate administration firms. Assess five workflows and estimate time available for clients.",
+  indexable:
+    process.env.NODE_ENV === "production" &&
+    process.env.VERCEL_ENV !== "preview" &&
+    process.env.SITE_URL === "https://moreclienttime.com",
   url:
     process.env.SITE_URL ||
     (process.env.VERCEL_ENV === "production"

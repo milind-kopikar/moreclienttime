@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     images: [site.socialImage],
   },
   robots: {
-    index: process.env.VERCEL_ENV === "production" && !!process.env.SITE_URL,
+    index: site.indexable,
     follow: true,
   },
 };
